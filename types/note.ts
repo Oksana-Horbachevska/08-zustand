@@ -9,8 +9,8 @@ export interface Note {
   updatedAt: string;
 }
 
-export interface NewNoteData {
+export type NewNoteData = {
   title: string;
   content: string;
   tag: NoteTag;
-}
+};
