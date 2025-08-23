@@ -1,11 +1,17 @@
 import NotesClient from "./Notes.client";
+import type { Metadata } from "next";
 import { fetchNotes } from "@/lib/api";
+import {
+  QueryClient,
+  HydrationBoundary,
+  dehydrate,
+} from "@tanstack/react-query";
 
 type Props = {
   params: Promise<{ slug: string[] }>;
 };
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const tag = slug[0] === "All" ? undefined : slug[0];
   return {
@@ -29,10 +35,20 @@ export async function generateMetadata({ params }: Props) {
 
 const NotesByCategory = async ({ params }: Props) => {
   const { slug } = await params;
+  const queryClient = new QueryClient();
   const tag = slug[0] === "All" ? undefined : slug[0];
   const limit = 12;
-  const initialData = await fetchNotes("", 1, limit, tag);
-  return <NotesClient initialData={initialData} tag={tag} />;
+  const currentPage = 1;
+  await queryClient.prefetchQuery({
+    queryKey: ["notes", currentPage, limit, tag],
+    queryFn: () => fetchNotes("", 1, limit, tag),
+  });
+
+  return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <NotesClient tag={tag} />
+    </HydrationBoundary>
+  );
 };
 
 export default NotesByCategory;

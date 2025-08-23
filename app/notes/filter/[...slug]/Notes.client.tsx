@@ -4,25 +4,17 @@ import { useDebouncedCallback } from "use-debounce";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import SearchBox from "@/components/SearchBox/SearchBox";
 import Pagination from "@/components/Pagination/Pagination";
-// import NoteForm from "@/components/NoteForm/NoteForm";
-// import Modal from "@/components/Modal/Modal";
 import NoteList from "@/components/NoteList/NoteList";
 import { useRouter } from "next/navigation";
 import { fetchNotes } from "@/lib/api";
-import type { Note } from "@/types/note";
 import css from "./page.module.css";
 import Link from "next/link";
 
 interface NotesClientProps {
-  initialData: {
-    notes: Note[];
-    totalPages: number;
-  };
-
   tag?: string;
 }
 
-export default function NotesClient({ initialData, tag }: NotesClientProps) {
+export default function NotesClient({ tag }: NotesClientProps) {
   const router = useRouter();
 
   const [inputValue, setInputValue] = useState("");
@@ -37,14 +29,9 @@ export default function NotesClient({ initialData, tag }: NotesClientProps) {
     router.push(`${tagPart}?query=${newQuery}&page=1`);
   }, 300);
 
-  // const [isModalOpen, setIsModalOpen] = useState(false);
-  // const openModal = () => setIsModalOpen(true);
-  // const closeModal = () => setIsModalOpen(false);
-
   const { data, isSuccess, isLoading, isError } = useQuery({
     queryKey: ["notes", query, currentPage, limit, tag],
     queryFn: () => fetchNotes(query, currentPage, limit, tag),
-    initialData,
     placeholderData: keepPreviousData,
   });
 
@@ -75,11 +62,6 @@ export default function NotesClient({ initialData, tag }: NotesClientProps) {
           Create note +
         </Link>
       </header>
-      {/* {isModalOpen && (
-        <Modal onClose={closeModal}>
-          <NoteForm onClose={closeModal} />
-        </Modal>
-      )} */}
       {isLoading && <p>Loading...</p>}
       {isError && <p>Error loading notes</p>}
       {isSuccess && data.notes.length > 0 && <NoteList notes={data.notes} />}
